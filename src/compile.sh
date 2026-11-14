@@ -201,28 +201,72 @@ shelduck_compile_include() {
 	bobshell_result_assert -- shelduck_compile_include: shelduck_get
 }
 
-# fun: shelduck_compile_get URL
+# fun: shelduck_compile_get URL [ OUTPUT ]
 shelduck_compile_get() {
-	shelduck_compile_include "$@"
-	bobshell_result_assert _shelduck_compile_get__result -- shelduck_compile_get: shelduck_get
+	shelduck_get_cli "$@"
+	shift "$_shelduck_get_cli__shift"
+	unset _shelduck_get_cli__shift
 
-	bobshell_str_match "$_shelduck_compile_get__result" "*${bobshell_newline}EOF_shelduck_compile_get*"
-	if bobshell_result_check; then
-		bobshell_log_error          "shelduck_compile_get: fetch result contains eof-string EOF_shelduck_compile_get"
-		bobshell_result_set_2 false "shelduck_compile_get: fetch result contains eof-string EOF_shelduck_compile_get"
-		return
+	if [ $# = 1 ]; then
+		set -- "$1" stdout:
+	elif [ $# = 2 ]; then
+		if [ - = "$2" ];  then
+			set -- "$1" stdout:
+		fi
+	else
+		bobshell_die 'shelduck_compile_get: one or two positional arguments expected'
 	fi
 
-	_shelduck_compile_get__result='
-shelduck_result=$(cat <<\EOF_shelduck_compile_get
-'"$_shelduck_compile_get__result"'
-EOF_shelduck_compile_get
-)
-bobshell_result_size=2
-bobshell_result_1=true
-bobshell_result_2="$shelduck_result"
-'
+	shelduck_do_get "$@"
+	bobshell_result_assert -- shelduck_compile_get: shelduck_get
 
-	bobshell_result_set_2 true "$_shelduck_compile_get__result"
-	unset _shelduck_compile_get__result
+	shelduck_compile_resource "$bobshell_result_2" "$2"
+}
+
+
+# fun: shelduck_compile_resource VALUE LOCATOR
+shelduck_compile_resource() {
+	if ! bobshell_locator_parse "$2" _shelduck_compile_resource__type _shelduck_compile_resource__ref; then
+		bobshell_result_set_2 false "unparseable locator: $1"
+		return
+	fi
+	case "$_shelduck_compile_resource__type" in
+		(var|stdout|file)
+			set -- shelduck_compile_resource_$_shelduck_compile_resource__type "$1" "$_shelduck_compile_resource__ref"
+			unset _shelduck_compile_resource__type _shelduck_compile_resource__ref
+			"$@"
+			;;
+		(*)
+			bobshell_result_set_2 false "unsupported resource type: $_shelduck_compile_resource__type"
+			unset _shelduck_compile_resource__type _shelduck_compile_resource__ref
+	esac
+}
+
+# fun: shelduck_compile_resource_var VALUE VARNAME
+shelduck_compile_resource_var() {
+	bobshell_result_set true '
+'"$2"'=$(cat<<\shelduck_compile_var_74d94344_a630_425f_b575_68392b916975
+'"$1"'
+shelduck_compile_var_74d94344_a630_425f_b575_68392b916975
+)
+'
+}
+
+# fun: shelduck_compile_resource_stdout VALUE
+shelduck_compile_resource_stdout() {
+	bobshell_result_set true '
+cat<<\shelduck_compile_var_82eb11b7_374a_4666_8c94_43e0cf2abf16
+'"$1"'
+shelduck_compile_var_82eb11b7_374a_4666_8c94_43e0cf2abf16
+'
+}
+
+# fun: shelduck_compile_resource_file VALUE FILENAME
+shelduck_compile_resource_file() {
+	bobshell_str_quote "$2"
+	bobshell_result_set true '
+cat > '"$bobshell_result_1"' <<\shelduck_compile_var_5c7ba5b2_8c31_4235_adb1_6928f5e59ab1
+'"$1"'
+shelduck_compile_var_5c7ba5b2_8c31_4235_adb1_6928f5e59ab1
+'
 }

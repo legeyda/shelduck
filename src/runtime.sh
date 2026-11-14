@@ -80,28 +80,39 @@ shelduck_include() {
 }
 
 
-# fun: shelduck_get [ -r | --raw ] [ -t|--transform txformation ] URL
+# fun: shelduck_get [ -r | --raw ] [ -t|--transform txformation ] URL [ OUTPUT ]
+# res: true | false
 shelduck_get() {
 	shelduck_get_cli "$@"
 	shift "$_shelduck_get_cli__shift"
 	unset _shelduck_get_cli__shift
 
-	shelduck_do_get "$@"
+	if [ $# = 1 ]; then
+		set -- "$1" stdout:
+	elif [ $# = 2 ]; then
+		if [ - = "$2" ];  then
+			set -- "$1" stdout:
+		fi
+	else
+		bobshell_die 'shelduck_get: one or two positional arguments expected'
+	fi
+
+	shelduck_do_get "$1"
+	bobshell_result_assert _shelduck_get__result
+
+	if bobshell_resource_copy var:_shelduck_get__result "$2"; then
+		bobshell_result_set_1 true
+	else
+		bobshell_result_set_1 false
+	fi
+	unset _shelduck_get__result
 }
 
 
-# env: shelduck_get_cli cli
+# env: shelduck_do_get INPUT
+# res: true OUTPUT
 shelduck_do_get() {
-
 	bobshell_log_trace "shelduck_get: $*"
-	if ! [ $# = 1 ]; then
-		bobshell_log_error          'shelduck_get: exactly one positional argument expected'
-		shelduck_get_cli_clear
-		bobshell_result_set_2 false 'shelduck_get: exactly one positional argument expected'
-		return
-	fi
-
-
 
 	if [ "$1" = - ]; then
 		if [ true = "$_shelduck_get_cli__stdin_flag" ]; then

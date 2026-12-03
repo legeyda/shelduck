@@ -120,10 +120,12 @@ $_shelduck_import__add_script
 	set -- "$shelduck_base_url" eval "$_shelduck_import__script"
 
 	# recursive call
+	shelduck_previous_base_url="$shelduck_base_url"
 	shelduck_update_base_url "$shelduck_import_url"
 	shelduck_eval_with_args "$_shelduck_import__script"
 
 	# restore state after recursive call
+	unset shelduck_previous_base_url
 	shelduck_base_url="$1"
 	shift
 

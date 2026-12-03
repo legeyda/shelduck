@@ -371,4 +371,10 @@ run_docker_push() {
 	docker image push "legeyda/shelduck:$_run_docker_push__version" legeyda/shelduck:latest
 }
 
+
+run_release_check() {
+	sh -eu ./release_check.sh
+}
+
+
 main "$@"

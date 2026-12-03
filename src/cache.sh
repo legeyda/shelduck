@@ -4,6 +4,8 @@
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/result/check.sh
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/result/set.sh
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/str/quote.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/str/match.sh
+
 
 ################ CACHING ####################
 

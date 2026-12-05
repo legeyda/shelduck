@@ -145,6 +145,9 @@ cat_src_files() {
 	cat ./src/prepare/transform.sh
 	spacing
 
+	cat ./src/init.sh
+	spacing
+
 
 }
 

@@ -35,7 +35,7 @@ eof
 
 	#
 	if command_available shelduck; then
-		log 'shelduck was successfully installed to %s, which seems to be already in the PATH' "$SHELDUCK_INSTALL_BINDIR"
+		log "shelduck was successfully installed to $SHELDUCK_INSTALL_BINDIR, which seems to be already in the PATH"
 		return
 	fi
 

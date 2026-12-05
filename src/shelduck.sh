@@ -78,14 +78,6 @@ shelduck() {
 	esac
 }
 
-shelduck_init() {
-	shelduck_cache_ttl="${SHELDUCK_FILE_CACHE_TTL:-3600}"
-	shelduck_cache_dir="${SHELDUCK_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/shelduck}"
-	mkdir -p "$shelduck_cache_dir/remote" "$shelduck_cache_dir/transform"
-}
-
-shelduck_init
-
 shelduck_exe() {
 	shelduck_exe_check "$@"
 	shelduck "$@"
@@ -93,7 +85,7 @@ shelduck_exe() {
 
 shelduck_exe_check() {
 	unset _shelduck_exe__error
-	case "$1" in
+	case "${1:-}" in
 		(import|include)
 			# completely unsupported commands
 			_shelduck_exe__error="$1"' not available when run from installed script. Source shelduck.sh instead.'
@@ -295,9 +287,8 @@ shelduck_fetch() {
 # api: private
 shelduck_do_fetch() {
 	bobshell_result_set false
-	bobshell_event_fire shelduck_do_fetch_url_event "$1"
+	bobshell_event_fire shelduck_fetch_event "$1"
 	if bobshell_result_check; then
-		bobshell_result_set true "$bobshell_result_2"
 		return
 	fi
 

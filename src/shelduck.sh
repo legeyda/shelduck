@@ -274,44 +274,42 @@ shelduck_event_url() {
 
 
 
+# fun: shelduck_fetch ABSURL
+# txt: prints original script without modification
+# api: private
 shelduck_fetch() {
+
 	if [ $# != 1 ]; then
 		bobshell_die shelduck_fetch: exactly one argument expected
 	fi
-	shelduck_fix_url "$1"
-	shelduck_do_fetch "$bobshell_result_1"
-}
 
-# fun: shelduck_do_fetch ABSURL
-# txt: prints original script without modification
-# api: private
-shelduck_do_fetch() {
 	bobshell_result_set false
 	bobshell_event_fire shelduck_fetch_event "$1"
 	if bobshell_result_check; then
 		return
 	fi
 
+
 	if bobshell_locator_is_remote "$1"; then
 		shelduck_cache_get remote "$1"
 		if bobshell_result_check; then
 			return
 		fi
-		_shelduck_do_fetch__result=$(bobshell_fetch_url "$1")
-		shelduck_cache_put remote "$1" "$_shelduck_do_fetch__result"
+		_shelduck_fetch__result=$(bobshell_fetch_url "$1")
+		shelduck_cache_put remote "$1" "$_shelduck_fetch__result"
 	elif bobshell_locator_is_file "$1"; then
 		shelduck_mcache_get file "$1"
 		if bobshell_result_check; then
 			return
 		fi
-		bobshell_resource_copy "$1" var:_shelduck_do_fetch__result
-		shelduck_mcache_put file "$1" "$_shelduck_do_fetch__result"
+		bobshell_resource_copy "$1" var:_shelduck_fetch__result
+		shelduck_mcache_put file "$1" "$_shelduck_fetch__result"
 	else
-		bobshell_resource_copy "$1" var:_shelduck_do_fetch__result
+		bobshell_resource_copy "$1" var:_shelduck_fetch__result
 	fi
 
-	bobshell_result_set_2 true "$_shelduck_do_fetch__result"
-	unset _shelduck_do_fetch__result
+	bobshell_result_set_2 true "$_shelduck_fetch__result"
+	unset _shelduck_fetch__result
 }
 
 

@@ -140,7 +140,7 @@ shelduck_do_get() {
 		_shelduck_do_get__result="$bobshell_result_2"
 	else
 		shelduck_fix_url "$1" # todo shelduck_fix_url does not return boolean as first result
-		shelduck_do_fetch "$bobshell_result_1"
+		shelduck_fetch "$bobshell_result_1"
 		if ! bobshell_result_check; then
 			bobshell_log_error "shelduck_get: prepare failed"
 			shelduck_get_cli_clear

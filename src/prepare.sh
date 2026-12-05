@@ -32,7 +32,7 @@ shelduck_prepare() {
 		_shelduck_prepare__cached=false
 	fi
 
-	shelduck_do_fetch "$1"
+	shelduck_fetch "$1"
 	bobshell_result_assert -- shelduck_prepare: fetch failed
 
 	shelduck_do_prepare "$bobshell_result_2"

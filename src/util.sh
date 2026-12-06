@@ -47,3 +47,22 @@ shelduck_preserve3() {
 	bobshell_shiftexec 7 "$@"
 	eval "$1"
 }
+
+
+shelduck_util_source_dir() {
+	if [ -z "${1:-}" ]; then
+		return
+	fi
+	set -- "$1"/*.sh
+	if [ $# -eq 1 ] && ! [ -e "$1" ]; then
+		return
+	fi
+	while [ $# -gt 0`\ ]; do
+		shelduck_util_exec . "$1"
+		shift
+	done
+}
+
+shelduck_util_exec() {
+	"$@"
+}

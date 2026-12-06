@@ -1,24 +1,115 @@
 
+shelduck include ./util.sh
+
 shelduck_init() {
+
 	shelduck_cache_ttl="${SHELDUCK_FILE_CACHE_TTL:-3600}"
 	shelduck_cache_dir="${SHELDUCK_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/shelduck}"
 	mkdir -p "$shelduck_cache_dir/remote" "$shelduck_cache_dir/transform"
 
-	shelduck_plugin_load
+	shelduck_init_uid
+	shelduck_init_data_dir
+	shelduck_init_data_dirs
+
+	shelduck_init_plugin_dirs
+	shelduck_init_plugins
 }
 
-shelduck_plugin_load() {
-	_shelduck_plugin_load__dir="${SHELDUCK_PLUGIN_DIR:-${SHELDUCK_HOME:-${SHELDUCK_PREFIX:-${XDG_DATA_HOME:-$HOME/.local/share}}/shelduck}/plugin.d}"
-	set -- "$_shelduck_plugin_load__dir"/*.sh
-	if [ $# -eq 1 ] && ! [ -e "$1" ]; then
-		return
-	fi
-	unset _shelduck_plugin_load__dir
 
-	for _shelduck_plugin_load__src; do
-		. "$_shelduck_plugin_load__src"
+
+shelduck_init_uid() {
+	if [ -n "${EUID:-}" ]; then
+		_shelduck_uid=$EUID
+	elif bobshell_command_available id; then
+		_shelduck_uid=$(id -u)
+	else
+		bobshell_die 'unable to get effective user id'
+	fi
+}
+
+
+shelduck_init_data_dir() {
+	if [ -n "${SHELDUCK_DATA_DIR:-}" ]; then
+		_shelduck_data_dir="$SHELDUCK_DATA_DIR"
+	elif [ -n "${SHELDUCK_HOME:-}" ]; then
+		_shelduck_data_dir="$SHELDUCK_HOME"
+	else
+		if [ -n "${XDG_DATA_HOME:-}" ]; then
+			_shelduck_data_dir="$XDG_DATA_HOME"/shelduck
+		elif [ 0 -eq "$_shelduck_uid" ]; then
+			_shelduck_data_dir=/opt/shelduck
+		else
+			_shelduck_data_dir="$HOME"/.local/share/shelduck
+		fi
+	fi
+}
+
+shelduck_init_data_dirs() {
+	if [ -n "${SHELDUCK_DATA_DIRS:-}" ]; then
+		_shelduck_data_dirs="$SHELDUCK_DATA_DIRS"
+	else
+		if [ -n "${XDG_DATA_DIRS:-}" ]; then
+			_shelduck_init_data_dirs__list="$XDG_DATA_DIRS"
+		else
+			_shelduck_init_data_dirs__list=/usr/local/share:/usr/share
+		fi
+		_shelduck_data_dirs=
+		while [ -n "$_shelduck_init_data_dirs__list" ]; do
+			bobshell_str_split_v3 "$_shelduck_init_data_dirs__list" :
+			if ! bobshell_result_check _shelduck_init_data__dirs__item _shelduck_init_data_dirs__list; then
+				_shelduck_init_data__dirs__item=$_shelduck_init_data_dirs__list
+				_shelduck_init_data_dirs__list=
+			fi
+			if [ -n "${_shelduck_init_data__dirs__item:-}" ]; then
+				_shelduck_data_dirs="${_shelduck_data_dirs:-}${_shelduck_data_dirs:+:}$_shelduck_init_data__dirs__item/shelduck"
+			fi
+		done
+		unset _shelduck_init_data_dirs__list _shelduck_init_data__dirs__item
+	fi
+}
+
+
+
+shelduck_init_plugin_dirs() {
+	if [ -n "${SHELDUCK_PLUGIN_DIRS:-}" ]; then
+		_shelduck_plugin_dirs="$SHELDUCK_PLUGIN_DIRS"
+	else
+		if [ -n "${_shelduck_data_dir:-}" ]; then
+			_shelduck_plugin_dirs="$_shelduck_data_dir"/plugins
+		else
+			_shelduck_plugin_dirs=
+		fi
+		_shelduck_init_plugin_dirs__list=$_shelduck_data_dirs
+		while [ -n "$_shelduck_init_plugin_dirs__list" ]; do
+			bobshell_str_split_v3 "$_shelduck_init_plugin_dirs__list" :
+			if ! bobshell_result_check _shelduck_init_plugin_dirs__item _shelduck_init_plugin_dirs__list; then
+				_shelduck_init_plugin_dirs__item=$_shelduck_init_plugin_dirs__list
+				_shelduck_init_plugin_dirs__list=
+			fi
+			if [ -n "$_shelduck_plugin_dirs" ] && [ -n "$_shelduck_init_plugin_dirs__item" ]; then
+				_shelduck_plugin_dirs="${_shelduck_plugin_dirs}:${_shelduck_init_plugin_dirs__item:-}/plugins"
+			fi
+		done
+		unset _shelduck_init_plugin_dirs__list _shelduck_init_plugin_dirs__item
+	fi
+}
+
+
+
+shelduck_init_plugins() {
+	_shelduck_init_plugins__list=$_shelduck_plugin_dirs
+	while [ -n "$_shelduck_init_plugins__list" ]; do
+		bobshell_str_split_v3 "$_shelduck_init_plugins__list" :
+		if ! bobshell_result_check _shelduck_init_plugins__item _shelduck_init_plugins__list; then
+			_shelduck_init_plugins__item=$_shelduck_init_plugins__list
+			_shelduck_init_plugins__list=
+		fi
+		if [ -n "${_shelduck_init_plugins__item:-}" ]; then
+			echo DEBUG "$_shelduck_init_plugins__item"
+			shelduck_util_source_dir "$_shelduck_init_plugins__item"
+		fi
 	done
-	unset _shelduck_plugin_load__src
+	unset _shelduck_init_plugins__item _shelduck_init_plugins__list
 }
 
 shelduck_init

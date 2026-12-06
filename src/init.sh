@@ -105,7 +105,6 @@ shelduck_init_plugins() {
 			_shelduck_init_plugins__list=
 		fi
 		if [ -n "${_shelduck_init_plugins__item:-}" ]; then
-			echo DEBUG "$_shelduck_init_plugins__item"
 			shelduck_util_source_dir "$_shelduck_init_plugins__item"
 		fi
 	done

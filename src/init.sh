@@ -8,7 +8,7 @@ shelduck_init() {
 	mkdir -p "$shelduck_cache_dir/remote" "$shelduck_cache_dir/transform"
 
 	shelduck_init_uid
-	shelduck_init_data_dir
+	shelduck_init_data_home
 	shelduck_init_data_dirs
 
 	shelduck_init_plugin_dirs
@@ -28,19 +28,17 @@ shelduck_init_uid() {
 }
 
 
-shelduck_init_data_dir() {
-	if [ -n "${SHELDUCK_DATA_DIR:-}" ]; then
-		_shelduck_data_dir="$SHELDUCK_DATA_DIR"
+shelduck_init_data_home() {
+	if   [ -n "${SHELDUCK_DATA_HOME:-}" ]; then
+		_shelduck_data_home="$SHELDUCK_DATA_HOME"
 	elif [ -n "${SHELDUCK_HOME:-}" ]; then
-		_shelduck_data_dir="$SHELDUCK_HOME"
+		_shelduck_data_home="$SHELDUCK_HOME"/data
+	elif [ -n "${XDG_DATA_HOME:-}" ]; then
+		_shelduck_data_home="$XDG_DATA_HOME"/shelduck
+	elif [ 0 -eq "$_shelduck_uid" ]; then
+		_shelduck_data_home=/opt/shelduck
 	else
-		if [ -n "${XDG_DATA_HOME:-}" ]; then
-			_shelduck_data_dir="$XDG_DATA_HOME"/shelduck
-		elif [ 0 -eq "$_shelduck_uid" ]; then
-			_shelduck_data_dir=/opt/shelduck
-		else
-			_shelduck_data_dir="$HOME"/.local/share/shelduck
-		fi
+		_shelduck_data_home="$HOME"/.local/share/shelduck
 	fi
 }
 
@@ -74,8 +72,8 @@ shelduck_init_plugin_dirs() {
 	if [ -n "${SHELDUCK_PLUGIN_DIRS:-}" ]; then
 		_shelduck_plugin_dirs="$SHELDUCK_PLUGIN_DIRS"
 	else
-		if [ -n "${_shelduck_data_dir:-}" ]; then
-			_shelduck_plugin_dirs="$_shelduck_data_dir"/plugins
+		if [ -n "${_shelduck_data_home:-}" ]; then
+			_shelduck_plugin_dirs="$_shelduck_data_home"/plugins
 		else
 			_shelduck_plugin_dirs=
 		fi

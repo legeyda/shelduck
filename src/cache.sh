@@ -146,7 +146,7 @@ EOF_shelduck_fcache_key
 # fun: shelduck_fcache_fget CACHENAME FILEPATH
 shelduck_fcache_fget() {
 	shelduck_fcache_key "$2"
-	_shelduck_fcache_fget__file="$shelduck_cache_dir/$1/$_shelduck_fcache_hash"
+	_shelduck_fcache_fget__file="$_shelduck_cache_home/$1/$_shelduck_fcache_hash"
 
 	if ! [ -f "$_shelduck_fcache_fget__file" ]; then
 		bobshell_result_set_2 false "file not found: $_shelduck_fcache_fget__file"
@@ -167,7 +167,7 @@ shelduck_fcache_fget() {
 # fun: shelduck_fcache_put CACHENAME KEY VALUE
 shelduck_fcache_put() {
 	shelduck_fcache_key "$2"
-	_shelduck_fcache_put__file="$shelduck_cache_dir/$1/$_shelduck_fcache_hash"
+	_shelduck_fcache_put__file="$_shelduck_cache_home/$1/$_shelduck_fcache_hash"
 	{
 		_shelduck_fcache_put__now="$(date +%s)"
 		printf '# timestamp: %s\n' "$_shelduck_fcache_put__now"
@@ -183,7 +183,7 @@ shelduck_fcache_put() {
 # res: false
 shelduck_fcache_get() {
 	shelduck_fcache_key "$2"
-	_shelduck_fcache_get__file="$shelduck_cache_dir/$1/$_shelduck_fcache_hash"
+	_shelduck_fcache_get__file="$_shelduck_cache_home/$1/$_shelduck_fcache_hash"
 
 	if ! [ -f "$_shelduck_fcache_get__file" ]; then
 		bobshell_result_set_2 false "file not found: $_shelduck_fcache_get__file"

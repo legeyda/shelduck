@@ -2,14 +2,15 @@
 shelduck include ./util.sh
 
 shelduck_init() {
-
-	shelduck_cache_ttl="${SHELDUCK_FILE_CACHE_TTL:-3600}"
-	shelduck_cache_dir="${SHELDUCK_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/shelduck}"
-	mkdir -p "$shelduck_cache_dir/remote" "$shelduck_cache_dir/transform"
-
 	shelduck_init_uid
+
 	shelduck_init_data_home
 	shelduck_init_data_dirs
+
+	shelduck_init_cache_home
+	mkdir -p "$_shelduck_cache_home/remote" "$_shelduck_cache_home/transform"
+	shelduck_cache_ttl="${SHELDUCK_FILE_CACHE_TTL:-3600}"
+
 
 	shelduck_init_plugin_dirs
 	shelduck_init_plugins
@@ -66,6 +67,20 @@ shelduck_init_data_dirs() {
 	fi
 }
 
+shelduck_init_cache_home() {
+	if   [ -n "${SHELDUCK_CACHE_HOME:-}" ]; then
+		_shelduck_cache_home="$SHELDUCK_DATA_HOME"
+	elif [ -n "${SHELDUCK_HOME:-}" ]; then
+		_shelduck_cache_home="$SHELDUCK_HOME"/cache
+	elif [ -n "${XDG_CACHE_HOME:-}" ]; then
+		_shelduck_cache_home="$XDG_CACHE_HOME"/shelduck
+	elif [ 0 -eq "$_shelduck_uid" ]; then
+		_shelduck_cache_home=/var/cache/opt/shelduck
+	else
+		_shelduck_cache_home="$HOME"/.cache/shelduck
+	fi
+}
+
 
 
 shelduck_init_plugin_dirs() {
@@ -108,5 +123,7 @@ shelduck_init_plugins() {
 	done
 	unset _shelduck_init_plugins__item _shelduck_init_plugins__list
 }
+
+
 
 shelduck_init

@@ -32,14 +32,27 @@ shelduck_init_uid() {
 shelduck_init_data_home() {
 	if   [ -n "${SHELDUCK_DATA_HOME:-}" ]; then
 		_shelduck_data_home="$SHELDUCK_DATA_HOME"
+	elif [ -n "${SHELDUCK_DATA_DIR:-}" ]; then
+		_shelduck_data_home="$SHELDUCK_DATA_DIR"
 	elif [ -n "${SHELDUCK_HOME:-}" ]; then
 		_shelduck_data_home="$SHELDUCK_HOME"/data
+	elif [ -n "${DATA_DIRECTORY:-}" ]; then
+		bobshell_str_split_v3 "$DATA_DIRECTORY" :
+		if ! bobshell_result_check _shelduck_cache_home; then
+			_shelduck_data_home="$DATA_DIRECTORY"
+		fi
 	elif [ -n "${XDG_DATA_HOME:-}" ]; then
 		_shelduck_data_home="$XDG_DATA_HOME"/shelduck
-	elif [ 0 -eq "$_shelduck_uid" ]; then
-		_shelduck_data_home=/opt/shelduck
+	elif [ -n "${HOME:-}" ]; then
+		_shelduck_cache_home="$HOME"/.local/share/shelduck
 	else
-		_shelduck_data_home="$HOME"/.local/share/shelduck
+		unset _shelduck_cache_home
+		for _shelduck_init_data_home__i in /opt/shelduck/data /var/lib/shelduck /usr/local/share/shelduck /usr/share/shelduck; do
+			if [ -d "$_shelduck_init_data_home__i" ] && [ -w "$_shelduck_init_data_home__i" ]; then
+				_shelduck_cache_home="$_shelduck_init_data_home__i"
+			fi
+			unset _shelduck_init_data_home__i
+		done
 	fi
 }
 
@@ -70,18 +83,36 @@ shelduck_init_data_dirs() {
 shelduck_init_cache_home() {
 	if   [ -n "${SHELDUCK_CACHE_HOME:-}" ]; then
 		_shelduck_cache_home="$SHELDUCK_DATA_HOME"
+	elif [ -n "${SHELDUCK_CACHE_DIR:-}" ]; then
+		_shelduck_cache_home="$SHELDUCK_DATA_DIR"
 	elif [ -n "${SHELDUCK_HOME:-}" ]; then
 		_shelduck_cache_home="$SHELDUCK_HOME"/cache
+	elif [ -n "${CACHE_DIRECTORY:-}" ]; then
+		bobshell_str_split_v3 "$CACHE_DIRECTORY" :
+		if ! bobshell_result_check _shelduck_cache_home; then
+			_shelduck_cache_home="$CACHE_DIRECTORY"
+		fi
 	elif [ -n "${XDG_CACHE_HOME:-}" ]; then
 		_shelduck_cache_home="$XDG_CACHE_HOME"/shelduck
-	elif [ 0 -eq "$_shelduck_uid" ]; then
-		_shelduck_cache_home=/var/cache/opt/shelduck
-	else
+	elif [ -n "${HOME:-}" ]; then
 		_shelduck_cache_home="$HOME"/.cache/shelduck
+	elif [ -d /var/opt/shelduck/cache ] && [ -w /var/opt/shelduck/cache ]; then
+		_shelduck_cache_home=/var/cache/shelduck
+	elif [ -d /var/cache/shelduck     ] && [ -w /var/cache/shelduck ]; then
+		_shelduck_cache_home=/var/cache/shelduck
+	else
+		_shelduck_cache_home="${TMPDIR:-/tmp}"/shelduck-cache-"$_shelduck_uid"
+		if [ -e "$_shelduck_cache_home" ]; then
+			if [ -d "$_shelduck_cache_home" ] && [ -O "$_shelduck_cache_home" ]; then
+				unset _shelduck_cache_home
+			fi
+		else
+			mkdir -p "$_shelduck_cache_home"
+			chmod 700 "$_shelduck_cache_home"
+			chown "$_shelduck_uid" "$_shelduck_cache_home"
+		fi
 	fi
 }
-
-
 
 shelduck_init_plugin_dirs() {
 	if [ -n "${SHELDUCK_PLUGIN_DIRS:-}" ]; then

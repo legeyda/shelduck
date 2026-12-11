@@ -4,6 +4,7 @@ shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/ma
 
 
 shelduck import ../src/shelduck.sh
+shelduck import ../src/init.sh
 
 test_runtime() {
 	x=$(shelduck run 'val:shelduck get --transform="replace l j" ./test/test_get/include1.txt var:test_get_result

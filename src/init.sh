@@ -1,5 +1,6 @@
 
-shelduck include ./util.sh
+shelduck import ./util.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/base/has_cmd.sh
 
 shelduck_init() {
 	shelduck_init_uid
@@ -9,7 +10,7 @@ shelduck_init() {
 
 	shelduck_init_cache_home
 	mkdir -p "$_shelduck_cache_home/remote" "$_shelduck_cache_home/transform"
-	shelduck_cache_ttl="${SHELDUCK_FILE_CACHE_TTL:-3600}"
+	shelduck_cache_ttl="${SHELDUCK_FILE_CACHE_TTL:-86400}"
 
 
 	shelduck_init_plugin_dirs

@@ -13,6 +13,7 @@ shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/ma
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/locator/is_stdout.sh
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/locator/parse.sh
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/misc/file_date.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/misc/shiftexec.sh
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/resource/copy.sh
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/result/assert.sh
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/result/check.sh
@@ -174,17 +175,17 @@ shelduck_run() {
 	shelduck_ensure_base_url
 	_shelduck_run__orig_base_url="$shelduck_base_url"
 
-	#_shelduck_run__orig_run_url="${_shelduck_run__url:-}"
+	#_shelduck_run__orig_run_url="${shelduck_run_url:-}"
 
 	shelduck_fix_url "$1"
-	_shelduck_run__url="$bobshell_result_1"
+	shelduck_run_url="$bobshell_result_1"
 	shift
 
 	bobshell_str_quote "$@"
 	shelduck_run_args="$bobshell_result_1"
 
 	# load script
-	shelduck_prepare "$_shelduck_run__url"
+	shelduck_prepare "$shelduck_run_url"
 	bobshell_result_assert _shelduck_run__script -- shelduck_run: shelduck_prepare failed
 
 	set -- shelduck_eval_with_args "$_shelduck_run__script" "$@"
@@ -196,8 +197,8 @@ shelduck_run() {
 
 	# recursive call (no need to save state)
 	shelduck_update_base_url "$3"
-	unset _shelduck_run__url
-	bobshell_shift_exec 1 "$@"
+	unset shelduck_run_url
+	bobshell_shiftexec 1 "$@"
 
 	# restore state after recursive call
 	unset shelduck_base_url

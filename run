@@ -53,7 +53,7 @@ run_build() {
 }
 
 
-transitive_imports_before='base.sh
+transitive_imports_before='base.sh base/die.sh base/has_cmd.sh base/isset.sh
 result/set.sh result/append.sh result/check.sh result/read.sh result/unset.sh
 event/compile.sh event/fire.sh event/listen.sh
 misc/defun.sh  code/defun.sh

@@ -21,7 +21,7 @@ shelduck_init() {
 shelduck_init_uid() {
 	if [ -n "${EUID:-}" ]; then
 		_shelduck_uid=$EUID
-	elif bobshell_command_available id; then
+	elif bobshell_has_cmd id; then
 		_shelduck_uid=$(id -u)
 	else
 		bobshell_die 'unable to get effective user id'

@@ -8,7 +8,7 @@ shelduck import ./parse/script.sh
 # fun: shelduck_compile URL
 # api: private
 # env: shelduck_base_url
-# env: shelduck_compile_history
+#      shelduck_compile_history
 # txt: exported with build
 shelduck_compile() {
 

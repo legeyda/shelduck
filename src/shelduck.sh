@@ -53,6 +53,10 @@ shelduck import ./deprecated.sh
 # env: SHELDUCK_BASE_URL
 #      SHELDUCK_LIBRARY_PATH
 #      SHELDUCK_URL_RULES
+#      shelduck_base_url
+#      shelduck_compile_history
+#      shelduck_import_history
+#      shelduck_run_args
 shelduck() {
 	bobshell_log_trace shelduck: "$@"
 
@@ -166,9 +170,11 @@ shelduck_run() {
 		bobshell_die '"shelduck run" requires at least 1 argument'
 	fi
 
+	# runnable script may change cwd, so save base url to stay the same dir
 	shelduck_ensure_base_url
 	_shelduck_run__orig_base_url="$shelduck_base_url"
 
+	#_shelduck_run__orig_run_url="${_shelduck_run__url:-}"
 
 	shelduck_fix_url "$1"
 	_shelduck_run__url="$bobshell_result_1"
@@ -224,8 +230,8 @@ shelduck_build() {
 
 
 	# save state
-	set -- "${shelduck_compile_history:-}" "${shelduck_base_url:-}" "$@"
-	unset shelduck_compile_history shelduck_base_url
+	set -- "${_shelduck_compile_history:-}" "${shelduck_base_url:-}" "$@"
+	unset _shelduck_compile_history shelduck_base_url
 
 
 	# recursive call

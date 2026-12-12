@@ -55,7 +55,8 @@ shelduck import ./deprecated.sh
 #      SHELDUCK_LIBRARY_PATH
 #      SHELDUCK_URL_RULES
 #      shelduck_base_url
-#      shelduck_compile_history
+#      _shelduck_compile_history
+#      shelduck_import_url
 #      shelduck_import_history
 #      shelduck_run_args
 shelduck() {
@@ -240,9 +241,9 @@ shelduck_build() {
 	shelduck_compile "$3"
 
 	# restore state
-	unset shelduck_compile_history
+	unset _shelduck_compile_history
 	if [ -n "$1" ]; then
-		shelduck_compile_history="$1"
+		_shelduck_compile_history="$1"
 	fi
 	unset shelduck_base_url
 	if [ -n "$2" ]; then

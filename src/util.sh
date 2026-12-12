@@ -2,6 +2,7 @@
 
 
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/str/quote.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/misc/shiftexec.sh
 
 
 
@@ -10,13 +11,6 @@ shelduck_str_equals() {
 		("$2") return ;;
 		(*)    return 1 ;;
 	esac
-}
-
-# fun: shelduck_shift_exec SHIFTNUM IGNORED ... COMMAND [ARGS...]
-shelduck_shift_exec() {
-	shift "$1"
-	shift
-	"$@"
 }
 
 # fun: shelduck_split_args [ARGS ... ]

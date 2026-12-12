@@ -110,7 +110,7 @@ cat_src_files() {
 	                ./src/prepare.sh \
 	                ./src/import.sh ./src/compile.sh ./src/runtime.sh \
 	                ./src/deprecated.sh \
-	                ./src/shelduck.sh ; do
+	                ./src/shelduck.sh ./src/runtime/run.sh ; do
 		cat "$src_file"
 		spacing
 	done

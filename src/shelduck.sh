@@ -36,6 +36,7 @@ shelduck import ./prepare.sh
 shelduck import ./import.sh
 shelduck import ./compile.sh
 shelduck import ./runtime.sh
+shelduck import ./runtime/run.sh
 
 shelduck import ./deprecated.sh
 
@@ -62,7 +63,6 @@ shelduck import ./deprecated.sh
 shelduck() {
 	bobshell_log_trace shelduck: "$@"
 
-	shelduck_alias_strategy=wrap # todo fix
 	bobshell_require_not_empty "${1:-}" 'shelduck: subcommad expected, see shelduck usage'
 	case "$1" in
 
@@ -160,53 +160,6 @@ Commands:
 # shelduck_base_url
 # shelduck_compile_history ?
 # shelduck_import_history ?
-
-
-
-# fun: shelduck_run URL [ARGS...]
-# api: private
-# env: shelduck_run_args
-shelduck_run() {
-	# parse cli
-	if ! [ $# -ge 1 ]; then
-		bobshell_die '"shelduck run" requires at least 1 argument'
-	fi
-
-	# runnable script may change cwd, so save base url to stay the same dir
-	shelduck_ensure_base_url
-	_shelduck_run__orig_base_url="$shelduck_base_url"
-
-	#_shelduck_run__orig_run_url="${shelduck_run_url:-}"
-
-	shelduck_fix_url "$1"
-	shelduck_run_url="$bobshell_result_1"
-	shift
-
-	bobshell_str_quote "$@"
-	shelduck_run_args="$bobshell_result_1"
-
-	# load script
-	shelduck_prepare "$shelduck_run_url"
-	bobshell_result_assert _shelduck_run__script -- shelduck_run: shelduck_prepare failed
-
-	set -- shelduck_eval_with_args "$_shelduck_run__script" "$@"
-	unset _shelduck_run__script
-
-	# save state before recursive call
-	set -- "$_shelduck_run__orig_base_url" "$@"
-
-
-	# recursive call (no need to save state)
-	shelduck_update_base_url "$3"
-	unset shelduck_run_url
-	bobshell_shiftexec 1 "$@"
-
-	# restore state after recursive call
-	unset shelduck_base_url
-	if [ -n "$_shelduck_run__orig_base_url" ]; then
-		shelduck_base_url="$_shelduck_run__orig_base_url"
-	fi
-}
 
 
 

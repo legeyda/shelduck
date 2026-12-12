@@ -19,9 +19,6 @@ shelduck_compile() {
 	_shelduck_compile_url="$bobshell_result_1"
 	unset shelduck_import_url
 
-	_shelduck_compile_aliases="$shelduck_import_aliases"
-	unset shelduck_import_aliases
-
 	# # todo is _shelduck_compile_initial_base_url needed?
 
 	# load script

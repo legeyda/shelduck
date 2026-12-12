@@ -1,30 +1,6 @@
 
 shelduck_parse_import_cli() {
 	bobshell_require_not_empty "${1:-}" '"shelduck import" requires at least 1 argument.'
-	shelduck_import_aliases=
-	shelduck_import_url=
-	while bobshell_isset_1 "$@"; do
-		case "$1" in
-			(-a|--alias)
-				if ! bobshell_isset_2 "$@"; then
-					bobshell_die "option '$1' (alias) requires argument"
-				fi
-				shift
-				shelduck_import_cli_alias "$1"
-				shift
-				;;
-
-			(--alias=*)
-				bobshell_remove_prefix "$1" --alias= shelduck_analyze_cli_alias
-				shift
-				shelduck_import_cli_alias "$shelduck_analyze_cli_alias"
-				;;
-
-			(*)
-				break
-				;;
-		esac
-	done
 
 	if [ -z "${1:-}" ]; then
 		bobshell_die "url expected to be nonempty"
@@ -38,21 +14,11 @@ shelduck_parse_import_cli() {
 }
 
 
-shelduck_import_cli_alias() {
-	if [ -z "$1" ]; then
-		bobshell_die 'alias cannot be empty'
-	fi
-	shelduck_import_aliases="$shelduck_import_aliases $1"
-}
 
 shelduck_import_usage() {
 	printf %s 'Import library.
 
-Usage: shelduck import [OPTIONS] URL
-
-Options:
-
-   -a, --alias ALIAS    Defina alias for functions
+Usage: shelduck import URL
 '
 }
 
@@ -77,7 +43,6 @@ shelduck_import() {
 	if [ "$#" = 1 ]; then
 		shelduck_fix_url "$1"
 		shelduck_import_url="$bobshell_result_1"
-		shelduck_import_aliases=
 		if bobshell_contains "$shelduck_import_history" "[$shelduck_import_url]"; then
 			return
 		fi

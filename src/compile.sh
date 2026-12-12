@@ -30,23 +30,9 @@ shelduck_compile() {
 
 	shelduck_event_url "$_shelduck_compile_url" "$_shelduck_compile_script"
 
-	shelduck_print_addition  "$_shelduck_compile_script" "$_shelduck_compile_url" "$_shelduck_compile_aliases"
-	bobshell_result_assert _shelduck_compile_add_script -- print addition failed
-
-	if [ -n "$_shelduck_compile_add_script" ]; then
-		_shelduck_compile_add_script="
-# additions for $_shelduck_compile_url ($_shelduck_compile_aliases)
-$_shelduck_compile_add_script
-# end of additions for $_shelduck_compile_url
-
-"
-fi
-
-
 	if bobshell_contains "$_shelduck_compile_history" "[$_shelduck_compile_url]"; then
 		_shelduck_compile_script="
-# skip script $_shelduck_compile_url (already compiled)
-$_shelduck_compile_add_script"
+# skip script $_shelduck_compile_url (already compiled)"
 	else
 		_shelduck_compile_history="$_shelduck_compile_history [$_shelduck_compile_url]"
 
@@ -59,9 +45,7 @@ $_shelduck_compile_add_script"
 
 '
 		fi
-		_shelduck_compile_script="$_shelduck_compile_script$_shelduck_compile_add_script"
 	fi
-	unset _shelduck_compile_add_script
 
 	if [ -z "$_shelduck_compile_script" ]; then
 		bobshell_result_set true "$_shelduck_compile_script"

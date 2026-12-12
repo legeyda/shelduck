@@ -79,7 +79,7 @@ shelduck() {
 			;;
 
 		(*)
-			bobshell_die 'unknown subcommand %s, see shelduck usage' "$1"
+			bobshell_die "unknown subcommand $1, see shelduck usage"
 			;;
 	esac
 }
@@ -318,54 +318,4 @@ shelduck_fetch() {
 
 	bobshell_result_set_2 true "$_shelduck_fetch__result"
 	unset _shelduck_fetch__result
-}
-
-
-
-
-# fun: shelduck_print_addition ORIGCONTENT ABSURL ALIASES
-# txt: print script additional code (e.g. aliases)
-# api: private
-shelduck_print_addition() {
-
-	if [ wrap != "${shelduck_alias_strategy:-}" ]; then
-		# nothing to do, wrap was the only supported customization
-		bobshell_result_set true ''
-		return
-	fi
-
-	# analyze functions (for aliases)
-	regex='^ *([A-Za-z0-9_]+) *\( *\) *\{ *$' # match shell function declaration '  function_name  (   )  {  '
-	shelduck_print_addition_function_names="$(printf %s "$1" | sed --silent --regexp-extended "s/$regex/\1/p")"
-	unset regex
-	# todo detect function name collizion and print warning if so
-
-
-	# analyze aliases
-	_shelduck_print_addition=
-	for arg in $3; do
-		# todo assert $arg not empty
-		if ! bobshell_split_first "$arg" = key value; then
-			key="$arg"
-			value="$arg"
-		fi
-		bobshell_require_not_empty "$key"   line "$arg": key   expected not to be empty
-		bobshell_require_not_empty "$value" line "$arg": value expected not to be empty
-
-		shelduck_print_script_function_name="$(printf %s "$shelduck_print_addition_function_names" | grep -E "^.*$value\$" || true)"
-		if [ -n "$shelduck_print_script_function_name" ] && [ "$key" != "$shelduck_print_script_function_name" ]; then
-			_shelduck_print_addition="$_shelduck_print_addition"'
-
-# shelduck: alias for '"$shelduck_print_script_function_name"' (from '"$2"')
-'"$key"'() {
-	'"$shelduck_print_script_function_name"' "$@"
-}
-'
-		fi
-		unset key value shelduck_print_script_function_name
-	done
-	unset shelduck_print_addition_function_names
-
-	bobshell_result_set true "$_shelduck_print_addition"
-	unset _shelduck_print_addition
 }

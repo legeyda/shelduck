@@ -34,12 +34,12 @@ ${SHELDUCK_RUN_SHELL:-sh} -euc '. '"'"'$SHELDUCK_LIBRARY_PATH'"'"'; shelduck_run
 eof
 
 	#
-	if command_available shelduck; then
-		log "shelduck was successfully installed to $SHELDUCK_INSTALL_BINDIR, which seems to be already in the PATH"
+	if bobshell_has_cmd shelduck; then
+		bobshell_log "shelduck was successfully installed to $SHELDUCK_INSTALL_BINDIR, which seems to be already in the PATH"
 		return
 	fi
 
-	log "adding $SHELDUCK_INSTALL_BINDIR to path"
+	bobshell_log "adding $SHELDUCK_INSTALL_BINDIR to path"
 
 	# todo fix this
 	mkdir -p $(dirname "$SHELDUCK_INSTALL_DESTDIR$BOBSHELL_INSTALL_PROFILE")
@@ -56,17 +56,10 @@ eof
 }
 
 
-shelduck import -a die   -a command_available   -a log   \
-	https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/base.sh
-shelduck import -a fetch_url   \
-	https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/url.sh
-shelduck import \
-	https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/install.sh
-shelduck import \
-	https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/scope.sh
-shelduck import \
-	https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/misc/log.sh
-
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/base/has_cmd.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/install.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/scope.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/misc/log.sh
 
 
 install_shelduck "$@"

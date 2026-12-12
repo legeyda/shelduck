@@ -32,27 +32,6 @@ shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/ma
 bobshell_contains "hello world" "world" && echo "✅ It contains world"
 ```
 
-You can also create an alias for imported functions for better readability. Shelduck matches the alias against the end of a function name. For example, to create an alias `contains` for the function `bobshell_contains`:
-
-```sh
-# This creates an alias "contains" for a function ending in "contains"
-shelduck import --alias contains https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/string.sh
-
-# Use the aliased function
-contains "hello world" "world" && echo "✅ It contains world"
-```
-
-For more explicit aliasing, use the `new_name=old_function_suffix` syntax:
-```sh
-# Explicitly alias bobshell_contains to check_substring
-shelduck import --alias check_substring=bobshell_contains https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/string.sh
-
-# Use the new, explicit alias
-check_substring "hello world" "world" && echo "Substring found!"
-```
-
-Once you have added `import` commands, you can execute your script in two ways: resolving dependencies at runtime or at compile time.
-
 ### Resolve at Runtime
 
 This approach resolves dependencies on-the-fly each time the script is executed. This is useful during development.
@@ -148,3 +127,13 @@ The `./run` script is the main entry point for development tasks.
     2.  Push the tag to the repository (`git push --tags`).
     
     The CI workflow will build the release assets (`shelduck.sh`, `install.sh`) and publish them to a new GitHub Release.
+
+
+
+
+## x
+	shelduck_run_url
+	shelduck_run_dir
+
+	shelduck_import_url
+	shelduck_import_dir

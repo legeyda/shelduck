@@ -7,10 +7,7 @@ shelduck_src="$(curl -fsSL https://raw.githubusercontent.com/legeyda/shelduck/re
 eval "$shelduck_src"
 
 # declare dependencies
-shelduck import -a die \
-	https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/base.sh
+shelduck https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/base.sh
 
 # use dependencies
-die 'shelduck works!'
-
-
+bobshell_die 'shelduck works!'

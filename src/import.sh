@@ -92,21 +92,11 @@ shelduck_import() {
 	shelduck_prepare "$shelduck_import_url"
 	bobshell_result_assert _shelduck_import__script -- shelduck_import: prepare failed: "$1"
 
-	#
-	shelduck_print_addition  "$_shelduck_import__script" "$shelduck_import_url" "$shelduck_import_aliases"
-	bobshell_result_assert _shelduck_import__add_script -- print addition failed
-	if [ -n "$_shelduck_import__add_script" ]; then
-		_shelduck_import__add_script="
-$_shelduck_import__add_script
-"
-	fi
-
 	# check for duplicates
 	if bobshell_contains "$shelduck_import_history" "[$shelduck_import_url]"; then
-		_shelduck_import__script="$_shelduck_import__add_script"
+		:
 	else
 		shelduck_import_history="$shelduck_import_history [$shelduck_import_url]"
-		_shelduck_import__script="$_shelduck_import__script$_shelduck_import__add_script"
 	fi
 	unset _shelduck_import__add_script
 

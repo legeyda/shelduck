@@ -7,6 +7,7 @@ shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/ma
 bobshell_event_listen shelduck_transform_event 'shelduck_transform_replace_listener "$@"'
 bobshell_event_listen shelduck_transform_event 'shelduck_transform_sed_listener "$@"'
 bobshell_event_listen shelduck_transform_event 'shelduck_transform_clifford_listener "$@"'
+bobshell_event_listen shelduck_transform_event 'shelduck_transform_build_listener "$@"'
 
 
 # fun: shelduck_prepare_transform INPUT [ TRANSFORMARGS ]
@@ -47,6 +48,16 @@ shelduck_transform_sed_listener() {
 shelduck_transform_clifford_listener() {
 	if [ clifford = "$2" ]; then
 		bobshell_clifford_compile "$1"
+		bobshell_event_stop
+	fi
+}
+
+shelduck_transform_build_listener() {
+	if [ build = "$2" ]; then
+
+		shelduck_build "val:$1" var:_shelduck_transform_build_listener
+		bobshell_result_set true "$_shelduck_transform_build_listener"
+		unset _shelduck_transform_build_listener
 		bobshell_event_stop
 	fi
 }

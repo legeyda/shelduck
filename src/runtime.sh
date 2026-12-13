@@ -76,7 +76,9 @@ shelduck_include() {
 	shelduck_do_get "$1"
 	shift
 	bobshell_result_assert -- shelduck_include: shelduck_get
-	eval "$bobshell_result_2"
+
+	shelduck_preserve _shelduck_get_cli__raw _shelduck_get_cli__transform _shelduck_get_cli__stdin_flag -- \
+			shelduck_eval_with_args "$bobshell_result_2" "$@"
 }
 
 
@@ -121,7 +123,9 @@ shelduck_do_get() {
 		fi
 		bobshell_resource_copy_stdin_to_var '' _shelduck_do_get__result
 		if [ false = "$_shelduck_get_cli__raw" ]; then
-			shelduck_do_prepare "$_shelduck_do_get__result"
+			# shelduck_prepare может вызывать свои трансформации?
+			shelduck_preserve _shelduck_get_cli__raw _shelduck_get_cli__transform _shelduck_get_cli__stdin_flag -- \
+					shelduck_do_prepare "$_shelduck_do_get__result"
 			if ! bobshell_result_check; then
 				bobshell_log_error "shelduck_get: do_prepare failed"
 				shelduck_get_cli_clear
@@ -131,11 +135,15 @@ shelduck_do_get() {
 		fi
 	elif [ false = "$_shelduck_get_cli__raw" ]; then
 		shelduck_fix_url "$1" # todo shelduck_fix_url does not return boolean as first result
-		shelduck_prepare "$bobshell_result_1"
+		# shelduck_prepare может вызывать свои трансформации?
+		shelduck_preserve _shelduck_get_cli__raw _shelduck_get_cli__transform _shelduck_get_cli__stdin_flag -- \
+				shelduck_prepare "$bobshell_result_1"
+
 		if ! bobshell_result_check; then
 			bobshell_log_error "shelduck_get: fetch failed"
 			shelduck_get_cli_clear
 			bobshell_result_set_2 false 'shelduck_get: fetch failed'
+			return
 		fi
 		_shelduck_do_get__result="$bobshell_result_2"
 	else
@@ -145,6 +153,7 @@ shelduck_do_get() {
 			bobshell_log_error "shelduck_get: prepare failed"
 			shelduck_get_cli_clear
 			bobshell_result_set_2 false 'shelduck_get: prepare failed'
+			return
 		fi
 		_shelduck_do_get__result="$bobshell_result_2"
 	fi
@@ -164,7 +173,8 @@ shelduck_do_get() {
 			fi
 			shelduck_split_args 'shelduck_prepare_transform "$_shelduck_do_get__result" '"$_shelduck_do_get__cmd"
 			bobshell_result_assert
-			eval "$bobshell_result_2"
+			shelduck_preserve _shelduck_get_cli__raw _shelduck_get_cli__transform _shelduck_get_cli__stdin_flag -- \
+					eval "$bobshell_result_2"
 			bobshell_result_assert
 			_shelduck_do_get__result="$bobshell_result_2"
 		done

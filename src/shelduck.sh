@@ -35,8 +35,9 @@ shelduck import ./prepare.sh
 
 shelduck import ./import.sh
 shelduck import ./compile.sh
-shelduck import ./runtime.sh
 shelduck import ./runtime/run.sh
+shelduck import ./runtime/get.sh
+shelduck import ./runtime/include.sh
 
 shelduck import ./deprecated.sh
 

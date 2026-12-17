@@ -1,5 +1,11 @@
 
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/str/strip.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/result/assert.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/result/set.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/result/check.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/base/die.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/resource/copy.sh
+shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/misc/log.sh
 
 
 shelduck_get_cli() {
@@ -65,20 +71,6 @@ shelduck_get_cli_transform() {
 
 shelduck_get_cli_clear() {
 	unset _shelduck_get_cli__shift _shelduck_get_cli__raw _shelduck_get_cli__transform _shelduck_get_cli__stdin_flag
-}
-
-
-shelduck_include() {
-	shelduck_get_cli "$@"
-	shift "$_shelduck_get_cli__shift"
-	unset _shelduck_get_cli__shift
-
-	shelduck_do_get "$1"
-	shift
-	bobshell_result_assert -- shelduck_include: shelduck_get
-
-	shelduck_preserve _shelduck_get_cli__raw _shelduck_get_cli__transform _shelduck_get_cli__stdin_flag -- \
-			shelduck_eval_with_args "$bobshell_result_2" "$@"
 }
 
 

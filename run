@@ -108,7 +108,7 @@ EOF
 cat_src_files() {
 	for src_file in ./src/util.sh ./src/url.sh ./src/cache.sh \
 	                ./src/prepare.sh \
-	                ./src/import.sh ./src/compile.sh ./src/runtime.sh \
+	                ./src/import.sh ./src/compile.sh ./src/runtime/get.sh ./src/runtime/include.sh \
 	                ./src/deprecated.sh \
 	                ./src/shelduck.sh ./src/runtime/run.sh ; do
 		cat "$src_file"
@@ -212,6 +212,11 @@ run_test() {
 	run_build
 	go_test_shelduck "$@"
 	go_test_installer
+	run_bobtest
+
+	echo
+	echo
+	echo 'ALL CHECKS PASSED, TEST SUCCESSFULL'
 }
 
 go_test_shelduck() {

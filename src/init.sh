@@ -3,6 +3,8 @@ shelduck import ./util.sh
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/base/has_cmd.sh
 
 shelduck_init() {
+	shelduck_init_builtin_plugins
+
 	shelduck_init_uid
 
 	shelduck_init_data_home
@@ -17,6 +19,16 @@ shelduck_init() {
 	shelduck_init_plugins
 }
 
+shelduck_init_builtin_plugins() {
+	bobshell_event_listen shelduck_fetch_event 'shelduck_fetch_base_url_listener "$@"'
+}
+
+shelduck_fetch_base_url_listener() {
+	if [ "$1" = var:shelduck_base_url ]; then
+		bobshell_result_set true "$shelduck_base_url"
+		bobshell_event_stop
+	fi
+}
 
 
 shelduck_init_uid() {

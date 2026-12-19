@@ -95,9 +95,9 @@ shelduck_init_data_dirs() {
 
 shelduck_init_cache_home() {
 	if   [ -n "${SHELDUCK_CACHE_HOME:-}" ]; then
-		_shelduck_cache_home="$SHELDUCK_DATA_HOME"
+		_shelduck_cache_home="$SHELDUCK_CACHE_HOME"
 	elif [ -n "${SHELDUCK_CACHE_DIR:-}" ]; then
-		_shelduck_cache_home="$SHELDUCK_DATA_DIR"
+		_shelduck_cache_home="$SHELDUCK_CACHE_DIR"
 	elif [ -n "${SHELDUCK_HOME:-}" ]; then
 		_shelduck_cache_home="$SHELDUCK_HOME"/cache
 	elif [ -n "${CACHE_DIRECTORY:-}" ]; then

@@ -49,6 +49,7 @@ run_clean() {
 
 run_build() {
 	run_build_shelduck
+	go_build_bundle
 	go_build_installer
 }
 
@@ -162,10 +163,17 @@ go_build_installer() {
 	. "$SHELDUCK_BUILD_ROOT/shelduck.sh"
 	{
 		shelduck resolve "$SHELDUCK_BUILD_BOBSHELL_IMPORT_URL/header.sh"
-		printf '\n\n%s\n\n\n' 'shelduck_src=$(cat<<\SHELDUCK_INSTALLER_EOF'
+
+		printf '\n\n%s\n\n\n' 'shelduck_src=$(cat<<\SHELDUCK_INSTALLER_EOF_68A1B154_C91D_46FF_8637_D53F14C6B616'
 		cat "$SHELDUCK_BUILD_ROOT/shelduck.sh"
-		printf '%s\n' 'SHELDUCK_INSTALLER_EOF'
-		printf '%s\n\n\n' ')'
+		printf '\n%s' 'SHELDUCK_INSTALLER_EOF_68A1B154_C91D_46FF_8637_D53F14C6B616'
+		printf '\n%s\n\n\n' ')'
+
+		printf '\n\n%s\n\n\n' 'shelduck_bundle_src=$(cat<<\SHELDUCK_INSTALLER_EOF_B4B7776C_CE3C_4680_BB0C_EF3998B3C52E'
+		cat "$SHELDUCK_BUILD_ROOT/shelduck_bundle.sh"
+		printf '\n%s' 'SHELDUCK_INSTALLER_EOF_B4B7776C_CE3C_4680_BB0C_EF3998B3C52E'
+		printf '\n%s\n\n\n' ')'
+
 		shelduck resolve "file://install.sh"
 		printf '%s\n\n'
 	} > "$SHELDUCK_BUILD_ROOT/install.sh"
@@ -341,7 +349,11 @@ run_ci_release() {
 	fi
 
 	export GITHUB_TOKEN
-	hub release create --attach "$SHELDUCK_BUILD_ROOT/shelduck.sh" --attach "$SHELDUCK_BUILD_ROOT/install.sh" --message "Release $_shelduck_tag" "$_shelduck_tag"
+	hub release create \
+		--attach "$SHELDUCK_BUILD_ROOT/shelduck.sh" \
+		--attach "$SHELDUCK_BUILD_ROOT/install.sh" \
+		--attach "$SHELDUCK_BUILD_ROOT/shelduck_bundle.sh" \
+		--message "Release $_shelduck_tag" "$_shelduck_tag"
 }
 
 run_version() {
@@ -383,6 +395,23 @@ run_docker_push() {
 run_release_check() {
 	sh -eu ./release_check.sh
 }
+
+
+go_build_bundle() {
+	. "$SHELDUCK_BUILD_ROOT/shelduck.sh"
+	shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/dev/bundle.sh
+
+	bobshell_dev_bundle \
+		--name=shelduck \
+		--url=https://raw.githubusercontent.com/legeyda/shelduck/refs/heads/main/src \
+		--url=https://raw.githubusercontent.com/legeyda/shelduck/refs/tags/v0.1.0/src \
+		--ignore='test_*' \
+		./src
+
+	bobshell_result_assert
+	printf %s "$bobshell_result_2" > "$SHELDUCK_BUILD_ROOT/shelduck_bundle.sh"
+}
+
 
 
 main "$@"

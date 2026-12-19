@@ -1,8 +1,6 @@
 
 
 
-shelduck transform replace %%% hello
-# %%%
 
 # shelduck_src
 # env: PREFIX?
@@ -18,6 +16,7 @@ install_shelduck() {
 
 	# install
 	bobshell_install_put_data var:shelduck_src shelduck.sh
+	bobshell_install_put_data var:shelduck_bundle_src plugins/shelduck_bundle.sh
 
 
 	: "${SHELDUCK_LIBRARY_PATH:=$SHELDUCK_INSTALL_DATADIR/$SHELDUCK_INSTALL_NAME/shelduck.sh}"

@@ -46,14 +46,14 @@ shelduck_transform_sed_listener() {
 }
 
 shelduck_transform_clifford_listener() {
-	if [ clifford = "$2" ]; then
+	if [ clifford = "$2" ] || [ bobshell_clifford = "$2" ]; then
 		bobshell_clifford_compile "$1"
 		bobshell_event_stop
 	fi
 }
 
 shelduck_transform_build_listener() {
-	if [ build = "$2" ]; then
+	if [ build = "$2" ] || [ shelduck_build = "$2" ]; then
 
 		shelduck_build "val:$1" var:_shelduck_transform_build_listener
 		bobshell_result_set true "$_shelduck_transform_build_listener"

@@ -257,7 +257,7 @@ shelduck_fetch() {
 		if bobshell_result_check; then
 			return
 		fi
-		_shelduck_fetch__result=$(bobshell_fetch_url "$1")
+		bobshell_resource_copy "$1" var:_shelduck_fetch__result
 		shelduck_cache_put remote "$1" "$_shelduck_fetch__result"
 	elif bobshell_locator_is_file "$1"; then
 		shelduck_mcache_get file "$1"

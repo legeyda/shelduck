@@ -15,7 +15,7 @@ test_compile() {
 
 
 fun() {
-shelduck include --transform=clifford - "$@" <<\EOF
+shelduck include --transform=bobshell_clifford - "$@" <<\EOF
 	param p param
 	var fun_x
 	flag f flag

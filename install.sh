@@ -15,6 +15,7 @@ install_shelduck() {
 
 
 	# install
+	mkdir -p plugins/shelduck_bundle.sh
 	bobshell_install_put_data var:shelduck_src shelduck.sh
 	bobshell_install_put_data var:shelduck_bundle_src plugins/shelduck_bundle.sh
 

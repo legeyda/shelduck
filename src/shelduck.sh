@@ -246,7 +246,7 @@ shelduck_fetch() {
 	fi
 
 	bobshell_result_set false
-	bobshell_event_fire shelduck_fetch_event "$1"
+	bobshell_event_fire shelduck_fetch "$1"
 	if bobshell_result_check; then
 		return
 	fi

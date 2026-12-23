@@ -20,7 +20,7 @@ shelduck_init() {
 }
 
 shelduck_init_builtin_plugins() {
-	bobshell_event_listen shelduck_fetch_event 'shelduck_fetch_base_url_listener "$@"'
+	bobshell_event_listen shelduck_fetch 'shelduck_fetch_base_url_listener "$@"'
 }
 
 shelduck_fetch_base_url_listener() {

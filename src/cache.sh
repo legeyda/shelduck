@@ -92,7 +92,7 @@ shelduck_mcache_get() {
 
 	_shelduck_mcache_get="$1"
 	shift
-	set -- "${_shelduck_mcache_get}_search_${_shelduck_mcache_hash}_event" "$@"
+	set -- "${_shelduck_mcache_get}_search_${_shelduck_mcache_hash}" "$@"
 	unset _shelduck_mcache_get
 
 	bobshell_result_set_1 false
@@ -106,7 +106,7 @@ shelduck_mcache_put() {
 	bobshell_str_quote "$3"
 	_shelduck_mcache_put__quoted_value="$bobshell_result_1"
 
-	bobshell_event_listen "${1}_search_${_shelduck_mcache_hash}_event" eval '
+	bobshell_event_listen "${1}_search_${_shelduck_mcache_hash}" eval '
 if [ "$1" = '"$_shelduck_mcache_hash"' ]; then
 bobshell_result_set_2 true '"$_shelduck_mcache_put__quoted_value"'
 bobshell_event_stop

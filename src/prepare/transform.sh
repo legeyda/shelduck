@@ -4,20 +4,20 @@ shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/ma
 shelduck import https://raw.githubusercontent.com/legeyda/bobshell/refs/heads/main/experimental/clifford.sh
 
 
-bobshell_event_listen shelduck_transform_event 'shelduck_transform_replace_listener "$@"'
-bobshell_event_listen shelduck_transform_event 'shelduck_transform_sed_listener "$@"'
-bobshell_event_listen shelduck_transform_event 'shelduck_transform_clifford_listener "$@"'
-bobshell_event_listen shelduck_transform_event 'shelduck_transform_build_listener "$@"'
+bobshell_event_listen shelduck_transform 'shelduck_transform_replace  "$@"'
+bobshell_event_listen shelduck_transform 'shelduck_transform_sed      "$@"'
+bobshell_event_listen shelduck_transform 'shelduck_transform_clifford "$@"'
+bobshell_event_listen shelduck_transform 'shelduck_transform_build    "$@"'
 
 
 # fun: shelduck_prepare_transform INPUT [ TRANSFORMARGS ]
 shelduck_prepare_transform() {
 	bobshell_result_set false shelduck transform: command "$2" not supported
-	bobshell_event_fire shelduck_transform_event "$@"
+	bobshell_event_fire shelduck_transform "$@"
 	bobshell_result_assert -- transform for $2 not found
 }
 
-shelduck_transform_replace_listener() {
+shelduck_transform_replace() {
 	if [ replace = "$2" ]; then
 		if [ $# -lt 4 ]; then
 			bobshell_result_set_2 false '2 arguments expected'
@@ -29,7 +29,7 @@ shelduck_transform_replace_listener() {
 	fi
 }
 
-shelduck_transform_sed_listener() {
+shelduck_transform_sed() {
 	if [ sed = "$2" ]; then
 		if ! _shelduck_transform_item__result=$(printf %s "$1" | bobshell_shiftexec 1 "$@"); then
 			unset _shelduck_transform_item__result
@@ -45,19 +45,19 @@ shelduck_transform_sed_listener() {
 	fi
 }
 
-shelduck_transform_clifford_listener() {
+shelduck_transform_clifford() {
 	if [ clifford = "$2" ] || [ bobshell_clifford = "$2" ]; then
 		bobshell_clifford_compile "$1"
 		bobshell_event_stop
 	fi
 }
 
-shelduck_transform_build_listener() {
+shelduck_transform_build() {
 	if [ build = "$2" ] || [ shelduck_build = "$2" ]; then
 
-		shelduck_build "val:$1" var:_shelduck_transform_build_listener
-		bobshell_result_set true "$_shelduck_transform_build_listener"
-		unset _shelduck_transform_build_listener
+		shelduck_build "val:$1" var:_shelduck_transform_build
+		bobshell_result_set true "$_shelduck_transform_build"
+		unset _shelduck_transform_build
 		bobshell_event_stop
 	fi
 }

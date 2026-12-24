@@ -8,6 +8,7 @@ bobshell_event_listen shelduck_transform 'shelduck_transform_replace  "$@"'
 bobshell_event_listen shelduck_transform 'shelduck_transform_sed      "$@"'
 bobshell_event_listen shelduck_transform 'shelduck_transform_clifford "$@"'
 bobshell_event_listen shelduck_transform 'shelduck_transform_build    "$@"'
+bobshell_event_listen shelduck_transform 'shelduck_transform_script   "$@"'
 
 
 # fun: shelduck_prepare_transform INPUT [ TRANSFORMARGS ]
@@ -54,10 +55,17 @@ shelduck_transform_clifford() {
 
 shelduck_transform_build() {
 	if [ build = "$2" ] || [ shelduck_build = "$2" ]; then
-
 		shelduck_build "val:$1" var:_shelduck_transform_build
 		bobshell_result_set true "$_shelduck_transform_build"
 		unset _shelduck_transform_build
+		bobshell_event_stop
+	fi
+}
+
+shelduck_transform_script() {
+	if [ script = "$2" ]; then
+		bobshell_result_2=$(eval "$1")
+		bobshell_result_set true "$bobshell_result_2"
 		bobshell_event_stop
 	fi
 }
